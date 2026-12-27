@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Community Resource Sharing System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #14532d;
+    color: white;
+    padding: 28px 15px;
+    text-align: center;
+}
+
+header p {
+    margin-top: 10px;
+}
+
+nav {
+    background: #052e16;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+    color: #14532d;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: #dcfce7;
+    padding: 22px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.stat h3 {
+    font-size: 28px;
+    color: #14532d;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+button {
+    background: #15803d;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    margin: 5px 3px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #166534;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #14532d;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.result {
+    background: #f0fdf4;
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 6px;
+}
+
+footer {
+    background: #052e16;
+    color: white;
+    text-align: center;
+    padding: 22px;
+}
+
+@media(max-width:600px) {
+    nav a {
+        display: inline-block;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Community Resource Sharing System</h1>
+    <p>Share Resources, Build Stronger Communities</p>
+</header>
+
+<nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#add">Add Resource</a>
+    <a href="#search">Search</a>
+    <a href="#resources">Resources</a>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+    <h2>Community Dashboard</h2>
+
+    <div class="stats">
+        <div class="stat">
+            <h3 id="total">0</h3>
+            <p>Total Resources</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="available">0</h3>
+            <p>Available</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="borrowed">0</h3>
+            <p>Borrowed</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="requests">0</h3>
+            <p>Borrow Requests</p>
+        </div>
+    </div>
+</section>
+
+<!-- ADD RESOURCE -->
+<section class="section" id="add">
+    <h2>Add New Community Resource</h2>
+
+    <form id="resourceForm">
+
+        <label>Resource Name</label>
+        <input type="text" id="name" required
+        placeholder="Enter resource name">
+
+        <label>Category</label>
+        <select id="category" required>
+            <option value="">Select Category</option>
+            <option>Books</option>
+            <option>Electronics</option>
+            <option>Tools</option>
+            <option>Furniture</option>
+            <option>Sports Equipment</option>
+            <option>Other</option>
+        </select>
+
+        <label>Owner Name</label>
+        <input type="text" id="owner" required
+        placeholder="Enter owner name">
+
+        <label>Contact Information</label>
+        <input type="text" id="contact" required
+        placeholder="Enter contact number or email">
+
+        <label>Location</label>
+        <input type="text" id="location" required
+        placeholder="Enter location">
+
+        <label>Description</label>
+        <textarea id="description" required
+        placeholder="Describe your resource"></textarea>
+
+        <button type="submit">Add Resource</button>
+    </form>
+
+    <div id="message" class="result"></div>
+</section>
+
+<!-- SEARCH -->
+<section class="section" id="search">
+    <h2>Search Community Resources</h2>
+
+    <label>Search by Resource ID</label>
+    <input type="number" id="searchID"
+    placeholder="Enter resource ID">
+
+    <button onclick="linearSearch()">Linear Search</button>
+    <button onclick="binarySearch()">Binary Search</button>
+
+    <div id="searchResult" class="result">
+        Search result will appear here.
+    </div>
+</section>
+
+<!-- SORT -->
+<section class="section">
+    <h2>Sorting Techniques</h2>
+
+    <button onclick="sortResources('id')">
+        Sort by ID
+    </button>
+
+    <button onclick="sortResources('name')">
+        Sort by Name
+    </button>
+
+    <button onclick="sortResources('category')">
+        Sort by Category
+    </button>
+
+    <button onclick="sortResources('availability')">
+        Sort by Availability
+    </button>
+</section>
+
+<!-- RESOURCE TABLE -->
+<section class="section" id="resources">
+    <h2>Available Community Resources</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Resource</th>
+                    <th>Category</th>
+                    <th>Owner</th>
+                    <th>Contact</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="resourceTable"></tbody>
+        </table>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <h3>Smart Community Resource Sharing System</h3>
+    <p>Academic Project - Data Structures & Algorithms</p>
+</footer>
+
+<script>
+
+// LOAD DATA
+let resources = JSON.parse(
+    localStorage.getItem("communityResources")
+) || [];
+
+let nextID = Number(
+    localStorage.getItem("resourceNextID")
+) || 2001;
+
+// SAVE DATA
+function saveData() {
+
+    localStorage.setItem(
+        "communityResources",
+        JSON.stringify(resources)
+    );
+
+    localStorage.setItem(
+        "resourceNextID",
+        nextID
+    );
+}
+
+// ADD RESOURCE
+document.getElementById("resourceForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const resource = {
+
+        id: nextID++,
+
+        name: document.getElementById("name").value,
+
+        category: document.getElementById("category").value,
+
+        owner: document.getElementById("owner").value,
+
+        contact: document.getElementById("contact").value,
+
+        location: document.getElementById("location").value,
+
+        description: document.getElementById("description").value,
+
+        status: "Available",
+
+        requestCount: 0
+    };
+
+    resources.push(resource);
+
+    saveData();
+    displayResources();
+    updateDashboard();
+
+    document.getElementById("message").textContent =
+        "Resource added successfully! Resource ID: " + resource.id;
+
+    this.reset();
+});
+
+// DISPLAY RESOURCES
+function displayResources() {
+
+    const table = document.getElementById("resourceTable");
+
+    table.innerHTML = "";
+
+    resources.forEach(r => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            r.id, r.name, r.category,
+            r.owner, r.contact, r.location, r.status
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        });
+
+        const action = document.createElement("td");
+
+        if (r.status === "Available") {
+
+            const borrowBtn = document.createElement("button");
+
+            borrowBtn.textContent = "Borrow";
+
+            borrowBtn.addEventListener("click", () => {
+                borrowResource(r.id);
+            });
+
+            action.appendChild(borrowBtn);
+
+        } else {
+
+            const returnBtn = document.createElement("button");
+
+            returnBtn.textContent = "Return";
+
+            returnBtn.addEventListener("click", () => {
+                returnResource(r.id);
+            });
+
+            action.appendChild(returnBtn);
+        }
+
+        row.appendChild(action);
+
+        table.appendChild(row);
+    });
+}
+
+// BORROW RESOURCE
+function borrowResource(id) {
+
+    const resource = resources.find(r => r.id === id);
+
+    if (resource && resource.status === "Available") {
+
+        const confirmBorrow = confirm(
+            "Do you want to request this resource?"
+        );
+
+        if (confirmBorrow) {
+
+            resource.status = "Borrowed";
+
+            resource.requestCount++;
+
+            saveData();
+            displayResources();
+            updateDashboard();
+
+            alert("Borrow request recorded successfully!");
+        }
+    }
+}
+
+// RETURN RESOURCE
+function returnResource(id) {
+
+    const resource = resources.find(r => r.id === id);
+
+    if (resource && resource.status === "Borrowed") {
+
+        resource.status = "Available";
+
+        saveData();
+        displayResources();
+        updateDashboard();
+
+        alert("Resource returned successfully!");
+    }
+}
+
+// DASHBOARD
+function updateDashboard() {
+
+    document.getElementById("total").textContent =
+        resources.length;
+
+    document.getElementById("available").textContent =
+        resources.filter(r => r.status === "Available").length;
+
+    document.getElementById("borrowed").textContent =
+        resources.filter(r => r.status === "Borrowed").length;
+
+    document.getElementById("requests").textContent =
+        resources.reduce((sum, r) => sum + r.requestCount, 0);
+}
+
+// LINEAR SEARCH
+function linearSearch() {
+
+    const id = Number(
+        document.getElementById("searchID").value
+    );
+
+    if (!id) {
+        alert("Please enter a valid Resource ID.");
+        return;
+    }
+
+    let found = null;
+
+    for (let i = 0; i < resources.length; i++) {
+
+        if (resources[i].id === id) {
+
+            found = resources[i];
+
+            break;
+        }
+    }
+
+    showResult(found, "Linear Search");
+}
+
+// BINARY SEARCH
+function binarySearch() {
+
+    const id = Number(
+        document.getElementById("searchID").value
+    );
+
+    if (!id) {
+        alert("Please enter a valid Resource ID.");
+        return;
+    }
+
+    // Sort data before binary search
+    const sorted = [...resources].sort(
+        (a, b) => a.id - b.id
+    );
+
+    let low = 0;
+    let high = sorted.length - 1;
+
+    let found = null;
+
+    while (low <= high) {
+
+        const mid = Math.floor((low + high) / 2);
+
+        if (sorted[mid].id === id) {
+
+            found = sorted[mid];
+
+            break;
+
+        } else if (sorted[mid].id < id) {
+
+            low = mid + 1;
+
+        } else {
+
+            high = mid - 1;
+        }
+    }
+
+    showResult(found, "Binary Search");
+}
+
+// SEARCH RESULT
+function showResult(r, method) {
+
+    const result = document.getElementById("searchResult");
+
+    if (r) {
+
+        result.innerHTML = `
+            <h3>Resource Found!</h3>
+            <p><b>Algorithm:</b> ${method}</p>
+            <p><b>ID:</b> ${r.id}</p>
+            <p><b>Name:</b> ${escapeHTML(r.name)}</p>
+            <p><b>Category:</b> ${escapeHTML(r.category)}</p>
+            <p><b>Owner:</b> ${escapeHTML(r.owner)}</p>
+            <p><b>Location:</b> ${escapeHTML(r.location)}</p>
+            <p><b>Status:</b> ${escapeHTML(r.status)}</p>
+        `;
+
+    } else {
+
+        result.textContent = method + ": Resource not found.";
+    }
+}
+
+// BUBBLE SORT AND OTHER SORTING
+function sortResources(type) {
+
+    if (type === "id") {
+
+        // Bubble Sort
+        for (let i = 0; i < resources.length; i++) {
+
+            for (let j = 0; j < resources.length - i - 1; j++) {
+
+                if (resources[j].id > resources[j + 1].id) {
+
+                    let temp = resources[j];
+
+                    resources[j] = resources[j + 1];
+
+                    resources[j + 1] = temp;
+                }
+            }
+        }
+
+    } else if (type === "name") {
+
+        resources.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+    } else if (type === "category") {
+
+        resources.sort((a, b) =>
+            a.category.localeCompare(b.category)
+        );
+
+    } else if (type === "availability") {
+
+        resources.sort((a, b) =>
+            a.status.localeCompare(b.status)
+        );
+    }
+
+    saveData();
+
+    displayResources();
+
+    alert("Resources sorted successfully!");
+}
+
+// SAFE HTML OUTPUT
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// INITIALIZE
+displayResources();
+updateDashboard();
+
+</script>
+
+</body>
+</html>
